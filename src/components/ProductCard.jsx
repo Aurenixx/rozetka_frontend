@@ -1,11 +1,15 @@
 import { Link } from "react-router-dom";
 
 export default function ProductCard({ product }) {
+    // Якщо бекенд прислав null, беремо нашу красиву картинку-заглушку
+    const defaultImage = "https://images.unsplash.com/photo-1616348436168-de43ad0db179?q=80&w=800&auto=format&fit=crop";
+    const imageUrl = product.mainImageUrl ? product.mainImageUrl : defaultImage;
+
     return (
         <div className="product-card">
             <Link to={`/product/${product.id}`} className="product-card-link">
                 <img
-                    src={product.mainImageUrl}
+                    src={imageUrl}
                     alt={product.name}
                     className="product-card-image"
                 />
