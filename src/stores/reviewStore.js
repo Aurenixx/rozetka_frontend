@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import api from "../api/axios"; // 👈 ДОДАЛИ ІМПОРТ
+import api from "../api/axios";
 
 const useReviewStore = create((set) => ({
     reviews: [],
@@ -9,7 +9,7 @@ const useReviewStore = create((set) => ({
     fetchReviewsByProductId: async (productId) => {
         set({ isLoading: true, error: null });
         try {
-            // Отримуємо відгуки для конкретного товару
+            // Отримуємо відгуки для конкретного товару (тут усе було правильно!)
             const { data } = await api.get(`/products/${productId}/reviews`);
             set({ reviews: data, isLoading: false });
         } catch (err) {
@@ -20,12 +20,11 @@ const useReviewStore = create((set) => ({
     addReview: async (productId, author, rating, text) => {
         set({ isLoading: true, error: null });
         try {
-            // Відправляємо новий відгук
-            const { data } = await api.post("/reviews", {
-                productId: Number(productId),
-                author,
+            // 1. ВИПРАВЛЕНО АДРЕСУ ЗАПИТУ
+            // 2. ВИПРАВЛЕНО ПОЛЯ (бекенд чекає 'comment', тому передаємо йому наш 'text' туди)
+            const { data } = await api.post(`/products/${productId}/reviews`, {
                 rating: Number(rating),
-                text
+                comment: text
             });
 
             set((state) => ({

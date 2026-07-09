@@ -107,7 +107,8 @@ export default function ProductDetailPage() {
                                     <strong>{review.author}</strong>
                                     <span style={{ color: "orange", marginLeft: "10px" }}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span>
                                 </div>
-                                <p className="review-text" style={{ marginTop: "5px" }}>{review.text}</p>
+                                {/* Тут змінено {review.text} на {review.comment} */}
+                                <p className="review-text" style={{ marginTop: "5px" }}>{review.comment}</p>
                             </div>
                         ))}
                     </div>

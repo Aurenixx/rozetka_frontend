@@ -18,30 +18,81 @@ export default function Header() {
     };
 
     return (
-        <header className="site-header">
-            <nav className="main-nav">
-                <div className="nav-left">
-                    <Link to="/" className="nav-logo">Магазин</Link>
-                </div>
+        <header style={{
+            display: 'flex',
+            justifyContent: 'space-between', // Розсуває логотип і меню по краях
+            alignItems: 'center', // Вирівнює все по вертикалі
+            padding: '15px 30px',
+            backgroundColor: '#1a1a2e', // Темний фон шапки
+            borderBottom: '1px solid #333'
+        }}>
+            {/* ЛІВА ЧАСТИНА: Логотип */}
+            <div>
+                <Link to="/" style={{ color: 'white', textDecoration: 'none', fontSize: '24px', fontWeight: 'bold' }}>
+                    Магазин
+                </Link>
+            </div>
 
-                <div className="nav-right">
-                    <Link to="/cart" className="nav-cart-link">
-                        Кошик {totalItemsCount > 0 && <span className="cart-badge">({totalItemsCount})</span>}
-                    </Link>
+            {/* ПРАВА ЧАСТИНА: Меню і Кошик */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '25px' }}>
 
-                    {/* Динамічний блок авторизації */}
-                    {customer ? (
-                        <div className="user-menu">
-                            <span className="user-greeting">Привіт, {customer.firstName}!</span>
-                            {/* 👇 Додали лінк на нову сторінку */}
-                            <Link to="/orders" className="nav-orders-link">Мої замовлення</Link>
-                            <button onClick={handleLogout} className="btn-logout">Вийти</button>
-                        </div>
-                    ) : (
-                        <Link to="/login" className="nav-login-link">Увійти</Link>
+                {/* Кошик */}
+                <Link to="/cart" style={{ color: 'white', textDecoration: 'none', fontSize: '16px', display: 'flex', alignItems: 'center' }}>
+                    Кошик
+                    {totalItemsCount > 0 && (
+                        <span style={{
+                            background: '#ff4d4f',
+                            color: 'white',
+                            padding: '2px 8px',
+                            borderRadius: '12px',
+                            fontSize: '12px',
+                            marginLeft: '8px',
+                            fontWeight: 'bold'
+                        }}>
+                            {totalItemsCount}
+                        </span>
                     )}
-                </div>
-            </nav>
+                </Link>
+
+                {/* Блок користувача */}
+                {customer ? (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                        <span style={{ color: '#a8b2d1' }}>Привіт, <strong>{customer.firstName}</strong>!</span>
+
+                        <Link to="/profile" style={{ color: '#a8b2d1', textDecoration: 'none' }}>Мій профіль</Link>
+                        <Link to="/orders" style={{ color: '#a8b2d1', textDecoration: 'none' }}>Мої замовлення</Link>
+
+                        <button
+                            onClick={handleLogout}
+                            style={{
+                                padding: '8px 16px',
+                                background: '#ff4d4f',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '5px',
+                                cursor: 'pointer',
+                                fontWeight: 'bold'
+                            }}
+                        >
+                            Вийти
+                        </button>
+                    </div>
+                ) : (
+                    <Link
+                        to="/login"
+                        style={{
+                            padding: '8px 20px',
+                            background: '#007bff',
+                            color: 'white',
+                            textDecoration: 'none',
+                            borderRadius: '5px',
+                            fontWeight: 'bold'
+                        }}
+                    >
+                        Увійти
+                    </Link>
+                )}
+            </div>
         </header>
     );
 }
