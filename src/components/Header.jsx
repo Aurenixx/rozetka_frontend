@@ -14,84 +14,105 @@ export default function Header() {
     // Функція для виходу з акаунту
     const handleLogout = () => {
         logout();
-        navigate("/"); // Після виходу перекидаємо на головну
+        navigate("/");
     };
 
     return (
-        <header style={{
-            display: 'flex',
-            justifyContent: 'space-between', // Розсуває логотип і меню по краях
-            alignItems: 'center', // Вирівнює все по вертикалі
-            padding: '15px 30px',
-            backgroundColor: '#1a1a2e', // Темний фон шапки
-            borderBottom: '1px solid #333'
-        }}>
-            {/* ЛІВА ЧАСТИНА: Логотип */}
-            <div>
-                <Link to="/" style={{ color: 'white', textDecoration: 'none', fontSize: '24px', fontWeight: 'bold' }}>
-                    Магазин
-                </Link>
-            </div>
+        <header className="bg-[#f6f2fe] h-[52px] border-b border-gray-200 px-4 flex items-center shadow-sm sticky top-0 z-40">
+            <div className="w-full max-w-[1320px] mx-auto flex items-center justify-between gap-4">
 
-            {/* ПРАВА ЧАСТИНА: Меню і Кошик */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '25px' }}>
+                {/* ЛІВА ЧАСТИНА: Бургер-меню + Логотип */}
+                <div className="flex items-center gap-4 shrink-0">
+                    <button className="text-gray-600 hover:text-gray-900 transition p-1">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
 
-                {/* Кошик */}
-                <Link to="/cart" style={{ color: 'white', textDecoration: 'none', fontSize: '16px', display: 'flex', alignItems: 'center' }}>
-                    Кошик
-                    {totalItemsCount > 0 && (
-                        <span style={{
-                            background: '#ff4d4f',
-                            color: 'white',
-                            padding: '2px 8px',
-                            borderRadius: '12px',
-                            fontSize: '12px',
-                            marginLeft: '8px',
-                            fontWeight: 'bold'
-                        }}>
-                            {totalItemsCount}
-                        </span>
-                    )}
-                </Link>
+                    <Link to="/" className="flex items-center">
+                        <img src="/img/Group 90.png" className="h-10 object-contain" alt="Froggy Place" />
+                    </Link>
+                </div>
 
-                {/* Блок користувача */}
-                {customer ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-                        <span style={{ color: '#a8b2d1' }}>Привіт, <strong>{customer.firstName}</strong>!</span>
+                {/* ЦЕНТРАЛЬНА ЧАСТИНА: Кнопка "Каталог" + Пошук */}
+                <div className="flex flex-1 max-w-[750px] items-center gap-3">
+                    {/* Кнопка Каталог */}
+                    <button className="bg-white border border-[#9333ea] text-gray-800 text-[13px] font-medium px-3.5 py-1.5 rounded-xl flex items-center gap-2 hover:bg-purple-50/50 transition h-9 shrink-0 shadow-sm">
+                        <svg className="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z" />
+                        </svg>
+                        Каталог
+                    </button>
 
-                        <Link to="/profile" style={{ color: '#a8b2d1', textDecoration: 'none' }}>Мій профіль</Link>
-                        <Link to="/orders" style={{ color: '#a8b2d1', textDecoration: 'none' }}>Мої замовлення</Link>
-
-                        <button
-                            onClick={handleLogout}
-                            style={{
-                                padding: '8px 16px',
-                                background: '#ff4d4f',
-                                color: 'white',
-                                border: 'none',
-                                borderRadius: '5px',
-                                cursor: 'pointer',
-                                fontWeight: 'bold'
-                            }}
-                        >
-                            Вийти
+                    {/* Пошук */}
+                    <div className="relative flex-1 flex items-center bg-white border border-gray-300 rounded-full pl-3.5 pr-1 py-0.5 h-9 focus-within:border-[#42b44d] transition">
+                        <svg className="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input
+                            type="text"
+                            placeholder="Пошук товарів..."
+                            className="w-full bg-transparent text-xs text-gray-700 px-2 outline-none placeholder-gray-400"
+                        />
+                        <button className="bg-[#42b44d] text-white text-[12px] font-medium px-5 h-7 rounded-full hover:bg-[#39a343] transition shrink-0">
+                            Знайти
                         </button>
                     </div>
-                ) : (
-                    <Link
-                        to="/login"
-                        style={{
-                            padding: '8px 20px',
-                            background: '#007bff',
-                            color: 'white',
-                            textDecoration: 'none',
-                            borderRadius: '5px',
-                            fontWeight: 'bold'
-                        }}
-                    >
-                        Увійти
+                </div>
+
+                {/* ПРАВА ЧАСТИНА: Обране, Профіль, Кошик, Сповіщення */}
+                <div className="flex items-center gap-3 text-gray-600 shrink-0">
+
+                    {/* Перехід на список бажань (Обране / Сердечко) */}
+                    <Link to="/wishlist" className="hover:text-[#42b44d] transition p-1" title="Список бажань">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
                     </Link>
-                )}
+
+                    {/* Профіль / Авторизація */}
+                    {customer ? (
+                        <Link to="/profile" className="flex items-center gap-1.5 text-[#42b44d] transition p-1 hover:text-[#39a343]" title="Мій профіль">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                            <span className="text-xs font-bold hidden sm:block">{customer.firstName}</span>
+                        </Link>
+                    ) : (
+                        <button onClick={() => navigate("/login")} className="hover:text-[#42b44d] transition p-1" title="Увійти">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                        </button>
+                    )}
+
+                    {/* Кошик із зеленою крапкою-індикатором */}
+                    <Link to="/cart" className="hover:text-[#42b44d] transition p-1 relative" title="Кошик">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 0a2 2 0 100 4 2 2 0 000-4z" />
+                        </svg>
+
+                        {/* Зелена крапка-індикатор */}
+                        <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 bg-[#22c55e] rounded-full border-2 border-[#f6f2fe]"></span>
+                    </Link>
+
+                    {/* Сповіщення (Дзвіночок) */}
+                    <button className="hover:text-[#42b44d] transition p-1" title="Сповіщення">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                    </button>
+
+                    {/* Кнопка виходу (якщо авторизований) */}
+                    {customer && (
+                        <button onClick={handleLogout} className="text-gray-400 hover:text-red-500 transition p-1 ml-1" title="Вийти">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                            </svg>
+                        </button>
+                    )}
+
+                </div>
             </div>
         </header>
     );

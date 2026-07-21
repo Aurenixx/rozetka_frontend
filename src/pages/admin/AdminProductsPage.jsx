@@ -1,9 +1,13 @@
 import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import useProductStore from "../../stores/productStore";
 
 export default function AdminProductsPage() {
-    // Отримуємо дані та функції зі стору (додав deleteProduct про всяк випадок)
+    // Отримуємо дані та функції зі стору
     const { items, isLoading, fetchProducts, deleteProduct } = useProductStore();
+
+    // Ініціалізуємо хук для навігації між сторінками
+    const navigate = useNavigate();
 
     useEffect(() => {
         fetchProducts();
@@ -12,37 +16,33 @@ export default function AdminProductsPage() {
     // --- ФУНКЦІЇ ОБРОБКИ КЛІКІВ ---
 
     const handleAddProduct = () => {
-        console.log("✅ Клік спрацював: Додати товар");
-        // Тут в майбутньому буде логіка відкриття форми додавання
+        // Переходимо на сторінку створення товару
+        navigate("/admin/create");
     };
 
     const handleEditProduct = (id) => {
-        console.log("✅ Клік спрацював: Редагувати товар з ID", id);
-        // Тут в майбутньому буде логіка переходу на сторінку редагування
+        // Переходимо на сторінку редагування конкретного товару
+        navigate(`/admin/edit/${id}`);
     };
 
     const handleDeleteProduct = async (id) => {
-        console.log("✅ Клік спрацював: Видалити товар з ID", id);
-
         // Виводимо вікно підтвердження перед видаленням
         const isConfirmed = window.confirm("Ви впевнені, що хочете видалити цей товар?");
 
         if (isConfirmed) {
-            console.log("🗑️ Користувач підтвердив видалення ID", id);
             try {
-                // Якщо у вашому сторі є функція deleteProduct, вона виконається тут
                 if (deleteProduct) {
                     await deleteProduct(id);
-                    console.log("Товар успішно видалено зі стору!");
-                    // fetchProducts(); // Розкоментуйте цю лінію, якщо список не оновлюється автоматично після видалення
+                    console.log("✅ Товар успішно видалено!");
+
+                    // Оновлюємо список товарів після видалення, щоб він зник з екрану
+                    fetchProducts();
                 } else {
                     console.warn("⚠️ Функція deleteProduct не знайдена у useProductStore. Додайте її туди!");
                 }
             } catch (error) {
                 console.error("❌ Помилка при видаленні:", error);
             }
-        } else {
-            console.log("Відміна видалення");
         }
     };
 

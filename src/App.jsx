@@ -2,9 +2,11 @@
 import { useEffect } from "react";
 import { Routes, Route, Outlet } from "react-router-dom";
 import useAuthStore from "./stores/authStore";
+import './index.css'
 
 // Імпорт компонентів
 import Header from "./components/Header";
+import Footer from "./components/Footer"; // 🟢 ДОДАНО: Імпорт Футера
 
 // Імпорт сторінок магазину
 import LoginPage from "./pages/LoginPage";
@@ -15,12 +17,31 @@ import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import OrdersPage from "./pages/OrdersPage";
 import ProfilePage from "./pages/ProfilePage";
-
-
+import ReviewsPage from "./pages/ReviewsPage.jsx";
+import CategoryList from "./pages/CategoryList";
+import SubcategoryChips from "./components/SubcategoryChips.jsx";
+import CatalogPage from "./pages/CatalogPage";
+import ParcelsPage from "./pages/ParcelsPage.jsx";
+import ServicePage from "./pages/ServicePage.jsx";
+import SearchPage from "./pages/SearchPage.jsx";
+import BrandChips from "./components/BrandChips.jsx";
+import FilterSidebar from "./components/FilterSidebar.jsx";
+import ViewedPage from "./pages/ViewedPage.jsx";
+import WishlistPage from "./pages/WishlistPage.jsx";
+import MessagePage from "./pages/MessagePage.jsx";
+import OffersPage from "./pages/OffersPage.jsx";
+import ComparePage from "./pages/ComparePage.jsx";
+import BonusPage from "./pages/BonusPage.jsx";
+import PromotionsPage from "./pages/PromotionsPage.jsx";
+import SizesPage from "./pages/SizesPage.jsx";
+import WalletPage from "./pages/WalletPage.jsx";
+import SubscriptionsPage from "./pages/SubscriptionsPage.jsx";
+import ChatWidget from "./components/ChatWidget.jsx"; // Імпорт компонента чату
 // Імпорт сторінок адмінки
 import AdminLayout from "./layouts/AdminLayout";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import CreateProductPage from "./pages/admin/CreateProductPage";
+import EditProductPage from "./pages/admin/EditProductPage.jsx";
 
 // Створюємо обгортку для публічної частини магазину
 const StoreLayout = () => (
@@ -29,6 +50,7 @@ const StoreLayout = () => (
     <main className="main-content">
       <Outlet /> {/* Тут будуть рендеритися всі сторінки магазину */}
     </main>
+    <Footer /> {/* 🟢 ДОДАНО: Футер тепер буде на всіх публічних сторінках */}
   </>
 );
 
@@ -43,7 +65,7 @@ export default function App() {
 
   return (
     <Routes>
-      {/* 🛒 ПУБЛІЧНА ЧАСТИНА (З шапкою магазину) */}
+      {/* 🛒 ПУБЛІЧНА ЧАСТИНА (З шапкою магазину та футером) */}
       <Route element={<StoreLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/category/:categoryId" element={<HomePage />} />
@@ -54,12 +76,33 @@ export default function App() {
         <Route path="/product/:id" element={<ProductDetailPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/messages" element={<MessagePage />} />
+        <Route path="/reviews" element={<ReviewsPage />} />
+        <Route path="/catalog" element={<CatalogPage />} />
+        <Route path="/categories" element={<CategoryList />} />
+        <Route path="/subcategories" element={<SubcategoryChips />} />
+        <Route path="/parcels" element={<ParcelsPage />} />
+        <Route path="/service" element={<ServicePage />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="/brands" element={<BrandChips />} />
+        <Route path="/filter" element={<FilterSidebar />} />
+        <Route path="/viewed" element={<ViewedPage />} />
+        <Route path="/wishlist" element={<WishlistPage />} />
+        <Route path="/offers" element={<OffersPage />} />
+        <Route path="/compare" element={<ComparePage />} />
+        <Route path="/bonus" element={<BonusPage />} />
+        <Route path="/promotions" element={<PromotionsPage />} />
+        <Route path="/sizes" element={<SizesPage />} />
+        <Route path="/wallet" element={<WalletPage />} />
+        <Route path="/subscriptions" element={<SubscriptionsPage />} />
+        <Route path="/chat" element={<ChatWidget />} />
       </Route>
 
-      {/* ⚙️ АДМІН-ПАНЕЛЬ (Без шапки магазину, зі своїм сайдбаром) */}
+      {/* ⚙️ АДМІН-ПАНЕЛЬ (Без шапки та футера магазину, зі своїм сайдбаром) */}
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminProductsPage />} />
-        <Route path="products/new" element={<CreateProductPage />} />
+        <Route path="create" element={<CreateProductPage />} />
+        <Route path="edit/:id" element={<EditProductPage />} />
       </Route>
     </Routes>
   );

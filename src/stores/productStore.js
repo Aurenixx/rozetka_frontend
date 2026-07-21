@@ -1,3 +1,4 @@
+// src/stores/productStore.js
 import { create } from "zustand";
 import api from "../api/axios";
 
@@ -11,7 +12,6 @@ const useProductStore = create((set) => ({
         set({ isLoading: true, error: null });
         try {
             const { data } = await api.get("/products");
-            // Зазираємо всередину об'єкта, який прислав бекенд, і дістаємо масив items
             const productsList = data.items || [];
             set({ items: productsList, isLoading: false });
         } catch (err) {
@@ -30,41 +30,53 @@ const useProductStore = create((set) => ({
         }
     },
 
-    // 👇 НОВА ФУНКЦІЯ ВИДАЛЕННЯ З РЕАЛЬНИМ API 👇
     deleteProduct: async (id) => {
         try {
-            // 1. Відправляємо запит на бекенд
             await api.delete(`/products/${id}`);
-
-            // 2. Оновлюємо стан: фільтруємо поточний масив
             set((state) => ({
                 items: state.items.filter((item) => item.id !== id)
             }));
-
-            console.log(`Товар з id ${id} успішно видалено`);
+            console.log(`✅ Товар з id ${id} успішно видалено`);
         } catch (err) {
-            console.log("Помилка при видаленні товару:", err);
+            console.error("❌ Помилка при видаленні товару:", err);
             set({ error: "Не вдалося видалити товар" });
         }
     },
 
-    // 👇 НОВА ФУНКЦІЯ СТВОРЕННЯ ТОВАРУ 👇
     createProduct: async (productData) => {
         set({ isLoading: true, error: null });
         try {
-            // Відправляємо дані нового товару на бекенд
             const { data } = await api.post("/products", productData);
-
-            // Додаємо новий товар до поточного списку в стейті
             set((state) => ({
                 items: [...state.items, data],
                 isLoading: false
             }));
-
-            return true; // Повертаємо true, щоб компонент знав про успіх
+            console.log("✅ Товар успішно створено");
+            return true;
         } catch (err) {
-            console.log("Помилка при створенні товару:", err);
+            console.error("❌ Помилка при створенні товару:", err);
             set({ error: "Не вдалося створити товар", isLoading: false });
+            return false;
+        }
+    },
+
+    updateProduct: async (id, updatedData) => {
+        set({ isLoading: true, error: null });
+        try {
+            // Використовуємо PUT або PATCH (залежить від вашого бекенду)
+            const { data } = await api.put(`/products/${id}`, updatedData);
+
+            set((state) => ({
+                items: state.items.map((item) =>
+                    item.id.toString() === id.toString() ? { ...item, ...data } : item
+                ),
+                isLoading: false
+            }));
+            console.log(`✅ Товар з id ${id} успішно оновлено`);
+            return true;
+        } catch (err) {
+            console.error("❌ Помилка при оновленні товару:", err);
+            set({ error: "Не вдалося оновити товар", isLoading: false });
             return false;
         }
     }

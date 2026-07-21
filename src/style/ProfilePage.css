@@ -1,0 +1,88 @@
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #ddd;
+    border-radius: 3px;
+}
+
+@keyframes fadeSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-enter {
+    animation: fadeSlideIn .38s ease both;
+}
+
+.nav-item {
+    transition: all .15s;
+}
+
+.nav-item:hover {
+    background: #f3f4f6;
+    color: #42b44d;
+}
+
+.nav-item.active {
+    background: #eafbef;
+    color: #2bb35a;
+    font-weight: 600;
+}
+
+.nav-item.active svg {
+    color: #2bb35a;
+}
+
+.accordion-body {
+    overflow: hidden;
+    transition: max-height .3s ease, opacity .3s ease, padding .3s ease;
+}
+
+.accordion-body.open {
+    max-height: 800px;
+    opacity: 1;
+}
+
+.accordion-body.closed {
+    max-height: 0;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.acc-arrow {
+    transition: transform .25s;
+}
+
+.acc-arrow.open {
+    transform: rotate(180deg);
+}
+
+@keyframes sadWobble {
+
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+
+    25% {
+        transform: rotate(-2deg);
+    }
+
+    75% {
+        transform: rotate(2deg);
+    }
+}
+
+.animate-sad {
+    animation: sadWobble 0.8s ease-in-out infinite;
+}
