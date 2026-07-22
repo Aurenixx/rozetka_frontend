@@ -6,7 +6,7 @@ import './index.css'
 
 // Імпорт компонентів
 import Header from "./components/Header";
-import Footer from "./components/Footer"; // 🟢 ДОДАНО: Імпорт Футера
+import Footer from "./components/Footer";
 
 // Імпорт сторінок магазину
 import LoginPage from "./pages/LoginPage";
@@ -20,7 +20,8 @@ import ProfilePage from "./pages/ProfilePage";
 import ReviewsPage from "./pages/ReviewsPage.jsx";
 import CategoryList from "./pages/CategoryList";
 import SubcategoryChips from "./components/SubcategoryChips.jsx";
-import CatalogPage from "./pages/CatalogPage";
+import CatalogPage from "./pages/CatalogPage"; // Стара сторінка товарів
+import CatalogMenu from "./pages/CatalogMenu.jsx"; // НОВА сторінка меню
 import ParcelsPage from "./pages/ParcelsPage.jsx";
 import ServicePage from "./pages/ServicePage.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
@@ -36,7 +37,11 @@ import PromotionsPage from "./pages/PromotionsPage.jsx";
 import SizesPage from "./pages/SizesPage.jsx";
 import WalletPage from "./pages/WalletPage.jsx";
 import SubscriptionsPage from "./pages/SubscriptionsPage.jsx";
-import ChatWidget from "./components/ChatWidget.jsx"; // Імпорт компонента чату
+import ChatWidget from "./components/ChatWidget.jsx";
+import MobileMenu from "./components/MobileMenu.jsx";
+import AboutPage from "./pages/AboutPage.jsx";
+import TermsPage from './pages/TermsPage.jsx';
+
 // Імпорт сторінок адмінки
 import AdminLayout from "./layouts/AdminLayout";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
@@ -48,9 +53,9 @@ const StoreLayout = () => (
   <>
     <Header />
     <main className="main-content">
-      <Outlet /> {/* Тут будуть рендеритися всі сторінки магазину */}
+      <Outlet />
     </main>
-    <Footer /> {/* 🟢 ДОДАНО: Футер тепер буде на всіх публічних сторінках */}
+    <Footer />
   </>
 );
 
@@ -65,7 +70,7 @@ export default function App() {
 
   return (
     <Routes>
-      {/* 🛒 ПУБЛІЧНА ЧАСТИНА (З шапкою магазину та футером) */}
+      {/* 🛒 ПУБЛІЧНА ЧАСТИНА */}
       <Route element={<StoreLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/category/:categoryId" element={<HomePage />} />
@@ -78,7 +83,11 @@ export default function App() {
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/messages" element={<MessagePage />} />
         <Route path="/reviews" element={<ReviewsPage />} />
-        <Route path="/catalog" element={<CatalogPage />} />
+
+        {/* === ОСЬ ТУТ РОЗДІЛЕНІ МАРШРУТИ === */}
+        <Route path="/catalog" element={<CatalogPage />} /> {/* Стара сторінка товарів */}
+        <Route path="/categories-menu" element={<CatalogMenu />} /> {/* Нове мега-меню */}
+
         <Route path="/categories" element={<CategoryList />} />
         <Route path="/subcategories" element={<SubcategoryChips />} />
         <Route path="/parcels" element={<ParcelsPage />} />
@@ -96,9 +105,12 @@ export default function App() {
         <Route path="/wallet" element={<WalletPage />} />
         <Route path="/subscriptions" element={<SubscriptionsPage />} />
         <Route path="/chat" element={<ChatWidget />} />
+        <Route path="/mobile-menu" element={<MobileMenu />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/terms" element={<TermsPage />} />
       </Route>
 
-      {/* ⚙️ АДМІН-ПАНЕЛЬ (Без шапки та футера магазину, зі своїм сайдбаром) */}
+      {/* ⚙️ АДМІН-ПАНЕЛЬ */}
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminProductsPage />} />
         <Route path="create" element={<CreateProductPage />} />

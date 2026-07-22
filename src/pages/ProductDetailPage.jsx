@@ -5,7 +5,19 @@ import useProductStore from "../stores/productStore";
 import useCartStore from "../stores/cartStore";
 import useReviewStore from "../stores/reviewStore";
 import useAuthStore from "../stores/authStore";
-import CartDrawer from "../components/CartDrawer"; // Додано імпорт кошика
+import CartDrawer from "../components/CartDrawer";
+
+const StarIcon = ({ className = "w-4 h-4" }) => (
+    <svg className={className} fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+    </svg>
+);
+
+const StarOutlineIcon = ({ className = "w-4 h-4" }) => (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+    </svg>
+);
 
 export default function ProductDetailPage() {
     const { id } = useParams();
@@ -15,17 +27,13 @@ export default function ProductDetailPage() {
     const { reviews, isLoading: reviewsLoading, fetchReviewsByProductId, addReview } = useReviewStore();
     const { customer } = useAuthStore();
 
-    // Локальні стани для інтерфейсу
     const [quantity, setQuantity] = useState(1);
     const [selectedColor, setSelectedColor] = useState("Рожевий");
     const [selectedSize, setSelectedSize] = useState("40×40");
     const [activeTab, setActiveTab] = useState("tab-desc");
     const [isWishlisted, setIsWishlisted] = useState(false);
-
-    // ДОДАНО: Стан для керування видимістю кошика
     const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
 
-    // Стани для відгуків
     const [rating, setRating] = useState(5);
     const [reviewText, setReviewText] = useState("");
 
@@ -36,16 +44,21 @@ export default function ProductDetailPage() {
         }
     }, [id, fetchProductById, fetchReviewsByProductId]);
 
+    // ВИПРАВЛЕНО: Логіка відправки відгуку
     const handleReviewSubmit = async (e) => {
         e.preventDefault();
         if (!reviewText.trim()) return;
 
-        const authorName = customer ? customer.firstName : "Гість";
+        // Беремо ім'я користувача або "Admin"
+        const currentUserName = customer?.firstName || "Admin";
 
-        const success = await addReview(id, authorName, rating, reviewText);
+        // Відправляємо у стор
+        const success = await addReview(id, currentUserName, rating, reviewText);
         if (success) {
             setReviewText("");
             setRating(5);
+            // Одразу оновлюємо список відгуків з бекенду
+            fetchReviewsByProductId(id);
         }
     };
 
@@ -57,10 +70,27 @@ export default function ProductDetailPage() {
             selectedSize,
         };
         addToCart(productToAdd);
-
-        // ДОДАНО: Відкриваємо дровер після додавання товару
         setIsCartDrawerOpen(true);
     };
+
+    // Підрахунок рейтингу
+    const totalReviews = reviews.length;
+    const averageRating = totalReviews > 0
+        ? (reviews.reduce((sum, review) => sum + review.rating, 0) / totalReviews).toFixed(1)
+        : "0.0";
+
+    const ratingCounts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    reviews.forEach(review => {
+        if (review.rating >= 1 && review.rating <= 5) {
+            ratingCounts[Math.floor(review.rating)]++;
+        }
+    });
+
+    const dynamicRatingBars = [5, 4, 3, 2, 1].map(stars => {
+        const count = ratingCounts[stars];
+        const percent = totalReviews > 0 ? Math.round((count / totalReviews) * 100) : 0;
+        return { stars, count, percent };
+    });
 
     if (productLoading) {
         return (
@@ -97,12 +127,9 @@ export default function ProductDetailPage() {
 
             {/* Main grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
-
-                {/* LEFT: Images */}
                 <div className="flex gap-3 h-full max-h-[500px]">
                     <div className="flex flex-col gap-2 w-[72px] shrink-0 overflow-y-auto">
                         <button className="thumb-btn w-[72px] h-[72px] rounded-xl border-2 border-[#42b44d] bg-gray-50 flex items-center justify-center p-1 active">
-                            {/* Мініатюра: фото або маленьке емодзі */}
                             {selectedProduct.mainImageUrl ? (
                                 <img src={selectedProduct.mainImageUrl} alt="thumb" className="w-full h-full object-contain rounded-lg" />
                             ) : (
@@ -110,16 +137,12 @@ export default function ProductDetailPage() {
                             )}
                         </button>
                     </div>
-                    {/* Main image */}
                     <div className="flex-1 rounded-2xl bg-white flex items-center justify-center relative border border-gray-100 overflow-hidden">
-
-                        {/* Головне фото або велике емодзі */}
                         {selectedProduct.mainImageUrl ? (
                             <img src={selectedProduct.mainImageUrl} alt={selectedProduct.name} className="w-full h-full object-contain p-4" />
                         ) : (
                             <span className="text-[120px] drop-shadow-md">{selectedProduct.emoji || "📦"}</span>
                         )}
-
                         <button
                             onClick={() => setIsWishlisted(!isWishlisted)}
                             className={`absolute top-4 right-4 w-9 h-9 bg-white rounded-full shadow flex items-center justify-center transition ${isWishlisted ? 'text-red-400' : 'text-gray-300 hover:text-red-400'}`}
@@ -134,7 +157,6 @@ export default function ProductDetailPage() {
                     </div>
                 </div>
 
-                {/* RIGHT: Info */}
                 <div className="flex flex-col gap-4">
                     <div>
                         <p className="text-[12px] text-gray-400 mb-1">{selectedProduct.brand} • Артикул: {selectedProduct.id || "N/A"}</p>
@@ -143,10 +165,16 @@ export default function ProductDetailPage() {
 
                     <div className="flex items-center gap-3">
                         <div className="flex items-center gap-1">
-                            <span className="text-yellow-400">★★★★★</span>
-                            <span className="text-[13px] font-semibold text-gray-700">4.9</span>
+                            <div className="flex gap-0.5 text-yellow-400">
+                                {[...Array(5)].map((_, i) => (
+                                    i < Math.round(averageRating)
+                                        ? <StarIcon key={i} className="w-3.5 h-3.5" />
+                                        : <StarOutlineIcon key={i} className="w-3.5 h-3.5 text-gray-300" />
+                                ))}
+                            </div>
+                            <span className="text-[13px] font-semibold text-gray-700">{averageRating > 0 ? averageRating : ""}</span>
                         </div>
-                        <button className="text-[12px] text-[#42b44d] hover:underline" onClick={() => setActiveTab('tab-reviews')}>({reviews.length} відгуків)</button>
+                        <button className="text-[12px] text-[#42b44d] hover:underline" onClick={() => setActiveTab('tab-reviews')}>({totalReviews} відгуків)</button>
                     </div>
 
                     <div className="flex items-baseline gap-3">
@@ -167,7 +195,6 @@ export default function ProductDetailPage() {
                         </div>
                     </div>
 
-                    {/* Color Selection */}
                     <div>
                         <p className="text-[13px] font-semibold text-gray-700 mb-2">Колір: <span className="font-normal text-gray-500">{selectedColor}</span></p>
                         <div className="flex gap-2">
@@ -184,7 +211,6 @@ export default function ProductDetailPage() {
                         </div>
                     </div>
 
-                    {/* Size Selection */}
                     <div>
                         <p className="text-[13px] font-semibold text-gray-700 mb-2">Розмір:</p>
                         <div className="flex gap-2 flex-wrap">
@@ -200,7 +226,6 @@ export default function ProductDetailPage() {
                         </div>
                     </div>
 
-                    {/* Action Buttons */}
                     <div className="flex items-center gap-3">
                         <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden h-11 shrink-0">
                             <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="w-10 h-full flex items-center justify-center text-gray-500 hover:bg-gray-50 hover:text-[#42b44d] transition text-lg font-bold">−</button>
@@ -215,45 +240,23 @@ export default function ProductDetailPage() {
                             Купити зараз
                         </button>
                     </div>
-
-                    {/* 4 Блоки з перевагами (Гарантії) */}
-                    <div className="grid grid-cols-2 gap-3 mt-4">
-                        <div className="bg-white border border-gray-100 rounded-xl px-4 py-3 flex items-center gap-3 shadow-sm">
-                            <span className="text-blue-500 text-lg">🔄</span>
-                            <span className="text-[12px] font-medium text-gray-600">Повернення 14 днів</span>
-                        </div>
-                        <div className="bg-white border border-gray-100 rounded-xl px-4 py-3 flex items-center gap-3 shadow-sm">
-                            <span className="text-green-500 text-lg">✅</span>
-                            <span className="text-[12px] font-medium text-gray-600">Офіційна гарантія</span>
-                        </div>
-                        <div className="bg-white border border-gray-100 rounded-xl px-4 py-3 flex items-center gap-3 shadow-sm">
-                            <span className="text-orange-400 text-lg">🔒</span>
-                            <span className="text-[12px] font-medium text-gray-600">Безпечна оплата</span>
-                        </div>
-                        <div className="bg-white border border-gray-100 rounded-xl px-4 py-3 flex items-center gap-3 shadow-sm">
-                            <span className="text-green-600 text-lg">🌿</span>
-                            <span className="text-[12px] font-medium text-gray-600">Еко-матеріали</span>
-                        </div>
-                    </div>
                 </div>
             </div>
 
             {/* Tabs */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm mb-8">
-                <div className="flex border-b border-gray-100 px-6">
+                <div className="flex border-b border-gray-100 px-6 select-none">
                     <button onClick={() => setActiveTab('tab-desc')} className={`text-[13px] py-4 pr-6 border-b-2 transition ${activeTab === 'tab-desc' ? 'font-semibold text-gray-900 border-[#42b44d]' : 'font-medium text-gray-400 border-transparent hover:text-gray-700'}`}>Опис</button>
                     <button onClick={() => setActiveTab('tab-specs')} className={`text-[13px] py-4 px-6 border-b-2 transition ${activeTab === 'tab-specs' ? 'font-semibold text-gray-900 border-[#42b44d]' : 'font-medium text-gray-400 border-transparent hover:text-gray-700'}`}>Характеристики</button>
-                    <button onClick={() => setActiveTab('tab-reviews')} className={`text-[13px] py-4 px-6 border-b-2 transition ${activeTab === 'tab-reviews' ? 'font-semibold text-gray-900 border-[#42b44d]' : 'font-medium text-gray-400 border-transparent hover:text-gray-700'}`}>Відгуки ({reviews.length})</button>
+                    <button onClick={() => setActiveTab('tab-reviews')} className={`text-[13px] py-4 px-6 border-b-2 transition ${activeTab === 'tab-reviews' ? 'font-semibold text-gray-900 border-[#42b44d]' : 'font-medium text-gray-400 border-transparent hover:text-gray-700'}`}>Відгуки ({totalReviews})</button>
                 </div>
 
-                {/* Tab Content: Description */}
                 {activeTab === 'tab-desc' && (
                     <div className="px-6 py-5 text-[13px] text-gray-600 leading-relaxed space-y-3">
                         <p>{selectedProduct.description}</p>
                     </div>
                 )}
 
-                {/* Tab Content: Specs */}
                 {activeTab === 'tab-specs' && (
                     <div className="px-6 py-5">
                         <table className="w-full text-[13px]">
@@ -265,70 +268,111 @@ export default function ProductDetailPage() {
                     </div>
                 )}
 
-                {/* Tab Content: Reviews */}
                 {activeTab === 'tab-reviews' && (
-                    <div className="px-6 py-5 space-y-6">
-
-                        {/* Форма відгуку */}
-                        {customer ? (
-                            <form onSubmit={handleReviewSubmit} className="bg-gray-50 rounded-xl p-5 border border-gray-100">
-                                <h3 className="font-bold text-gray-900 mb-4 text-[14px]">Залишити відгук</h3>
-                                <div className="mb-4">
-                                    <label className="block text-[12px] font-semibold text-gray-700 mb-1.5">Ваша оцінка</label>
-                                    <select value={rating} onChange={(e) => setRating(Number(e.target.value))} className="w-full md:w-64 border border-gray-200 rounded-lg px-3 py-2 text-[13px] outline-none focus:border-[#42b44d] transition bg-white">
-                                        <option value={5}>⭐⭐⭐⭐⭐ (5)</option>
-                                        <option value={4}>⭐⭐⭐⭐ (4)</option>
-                                        <option value={3}>⭐⭐⭐ (3)</option>
-                                        <option value={2}>⭐⭐ (2)</option>
-                                        <option value={1}>⭐ (1)</option>
-                                    </select>
+                    <div className="px-6 py-8">
+                        <div className="flex flex-col md:flex-row gap-8 md:gap-12 mb-10 items-center md:items-start">
+                            <div className="flex flex-col items-center justify-center min-w-[120px] shrink-0">
+                                <span className="text-[52px] font-bold text-gray-900 leading-none mb-1 tracking-tight">
+                                    {averageRating}
+                                </span>
+                                <div className="flex gap-0.5 text-[#ffc107] mb-2">
+                                    {[...Array(5)].map((_, i) => (
+                                        i < Math.round(averageRating)
+                                            ? <StarIcon key={i} className="w-4 h-4" />
+                                            : <StarOutlineIcon key={i} className="w-4 h-4 text-gray-300" />
+                                    ))}
                                 </div>
+                                <span className="text-[13px] text-gray-400">{totalReviews} відгуків</span>
+                            </div>
+
+                            <div className="flex-1 w-full flex flex-col gap-2.5 pt-1">
+                                {dynamicRatingBars.map((row) => (
+                                    <div key={row.stars} className="flex items-center gap-4 text-[13px] text-gray-500">
+                                        <span className="w-2 font-medium">{row.stars}</span>
+                                        <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                                            <div
+                                                className="h-full bg-[#ffc107] rounded-full transition-all duration-500"
+                                                style={{ width: `${row.percent}%` }}
+                                            ></div>
+                                        </div>
+                                        <span className="w-5 text-right text-gray-400">{row.count}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {customer ? (
+                            <form onSubmit={handleReviewSubmit} className="bg-[#f9fafb] rounded-2xl p-6 mb-10 border border-gray-100">
+                                <h3 className="text-[16px] font-bold text-gray-900 mb-4">Залишити відгук</h3>
                                 <div className="mb-4">
-                                    <label className="block text-[12px] font-semibold text-gray-700 mb-1.5">Ваші враження</label>
+                                    <label className="block text-[13px] font-medium text-gray-600 mb-2">Ваша оцінка</label>
+                                    <div className="flex gap-1">
+                                        {[1, 2, 3, 4, 5].map((star) => (
+                                            <button
+                                                key={star}
+                                                type="button"
+                                                onClick={() => setRating(star)}
+                                                className={`p-1 transition-colors ${star <= rating ? 'text-[#ffc107]' : 'text-gray-300 hover:text-[#ffc107]'}`}
+                                            >
+                                                {star <= rating ? <StarIcon className="w-6 h-6" /> : <StarOutlineIcon className="w-6 h-6" />}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="mb-5">
+                                    <label className="block text-[13px] font-medium text-gray-600 mb-2">Ваші враження</label>
                                     <textarea
                                         value={reviewText}
                                         onChange={(e) => setReviewText(e.target.value)}
                                         placeholder="Напишіть ваші враження про товар..."
                                         rows="3"
-                                        className="w-full border border-gray-200 rounded-lg px-3 py-2 text-[13px] outline-none focus:border-[#42b44d] transition resize-none"
+                                        className="w-full bg-white border border-gray-200 rounded-xl p-3 text-[14px] text-gray-800 focus:outline-none focus:border-[#42b44d] focus:ring-1 focus:ring-[#42b44d] transition-all resize-none"
                                         required
                                     />
                                 </div>
-                                <button type="submit" className="bg-[#42b44d] text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-[#39a343] transition shadow-sm">
+                                <button type="submit" className="bg-[#42b44d] text-white px-6 py-2.5 rounded-xl text-[14px] font-semibold hover:bg-[#39a343] transition shadow-sm active:scale-[0.98]">
                                     Відправити відгук
                                 </button>
                             </form>
                         ) : (
-                            <div className="bg-orange-50 border border-orange-100 rounded-xl p-4 text-[13px] text-orange-800">
+                            <div className="bg-orange-50 border border-orange-100 rounded-2xl p-5 mb-10 text-[13px] text-orange-800">
                                 Будь ласка, <Link to="/login" className="font-bold underline hover:text-orange-900">увійдіть</Link>, щоб залишити відгук.
                             </div>
                         )}
 
-                        {/* Список відгуків */}
                         <div className="space-y-4">
-                            <h3 className="font-bold text-gray-900 text-[14px]">Відгуки покупців</h3>
+                            <h3 className="font-bold text-gray-900 text-[18px] mb-5">Відгуки покупців</h3>
                             {reviewsLoading ? (
                                 <p className="text-[13px] text-gray-500">Завантаження відгуків...</p>
                             ) : reviews.length === 0 ? (
                                 <p className="text-[13px] text-gray-500">Ще немає відгуків. Будьте першим!</p>
                             ) : (
                                 <div className="grid gap-4">
-                                    {reviews.map((review) => (
-                                        <div key={review.id} className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                                            <div className="flex items-center justify-between mb-2">
-                                                <div className="flex items-center gap-2">
-                                                    <div className="w-8 h-8 bg-[#42b44d] rounded-full flex items-center justify-center text-white text-[12px] font-bold uppercase">
-                                                        {review.author ? review.author.charAt(0) : ""}
+                                    {reviews.map((review) => {
+                                        // ВИПРАВЛЕНО: Якщо імені з бекенду немає, підставляємо "Гість"
+                                        const authorName = review.author || "Гість";
+
+                                        return (
+                                            <div key={review.id} className="bg-[#f9fafb] rounded-2xl p-5 md:p-6 border border-gray-50 transition-all hover:shadow-[0_4px_12px_rgba(0,0,0,0.03)]">
+                                                <div className="flex items-center justify-between mb-3">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-8 h-8 bg-[#42b44d] rounded-full flex items-center justify-center text-white text-[13px] font-bold select-none uppercase">
+                                                            {authorName.charAt(0)}
+                                                        </div>
+                                                        <span className="font-semibold text-gray-900 text-[14px]">{authorName}</span>
                                                     </div>
-                                                    <span className="text-[13px] font-semibold text-gray-800">{review.author}</span>
+                                                    <div className="flex gap-0.5 text-[#ffc107]">
+                                                        {[...Array(5)].map((_, i) => (
+                                                            i < review.rating ? <StarIcon key={i} className="w-3.5 h-3.5" /> : <StarOutlineIcon key={i} className="w-3.5 h-3.5 text-gray-300" />
+                                                        ))}
+                                                    </div>
                                                 </div>
-                                                <div className="flex items-center gap-1 text-yellow-400 text-[10px]">
-                                                    {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
-                                                </div>
+                                                <p className="text-[14px] text-gray-700 leading-relaxed mb-1">
+                                                    {review.comment}
+                                                </p>
                                             </div>
-                                            <p className="text-[13px] text-gray-600 leading-relaxed ml-10">{review.comment}</p>
-                                        </div>
-                                    ))}
+                                        )
+                                    })}
                                 </div>
                             )}
                         </div>
@@ -340,7 +384,6 @@ export default function ProductDetailPage() {
             <div className="mt-12 mb-4">
                 <h2 className="text-[18px] font-bold text-gray-900 mb-5">Схожі товари</h2>
                 <div className="flex gap-4 overflow-x-auto pb-4 select-none">
-
                     {[
                         { id: 1, icon: "🛏️", bg: "bg-purple-50", name: "Подушка MirSon 1506 Royal Pearl DeLuxe memory", price: "1 669" },
                         { id: 2, icon: "🧠", bg: "bg-blue-50", name: "Подушка ортопедична HighFoam Medium Relax", price: "1 029" },
@@ -349,31 +392,21 @@ export default function ProductDetailPage() {
                         { id: 5, icon: "🌙", bg: "bg-teal-50", name: "Подушка Sonex антиалергенна Relax+ 50x70", price: "554" }
                     ].map((item) => (
                         <div key={item.id} className="min-w-[220px] w-[220px] bg-white rounded-2xl border border-gray-100 p-4 shrink-0 hover:shadow-md transition cursor-pointer flex flex-col">
-                            {/* Кольоровий фон з емодзі */}
                             <div className={`w-full h-[140px] ${item.bg} rounded-xl mb-4 flex items-center justify-center text-5xl`}>
                                 {item.icon}
                             </div>
-
-                            {/* Назва товару */}
                             <p className="text-[12px] text-gray-700 leading-snug line-clamp-2 mb-2 min-h-[32px]">
                                 {item.name}
                             </p>
-
-                            {/* Ціна (притиснута донизу) */}
                             <div className="mt-auto flex justify-between items-center pt-2">
                                 <span className="text-[15px] font-bold text-gray-900">{item.price} грн</span>
                             </div>
                         </div>
                     ))}
-
                 </div>
             </div>
 
-            {/* ДОДАНО: Компонент кошика (Drawer) */}
-            <CartDrawer
-                isOpen={isCartDrawerOpen}
-                onClose={() => setIsCartDrawerOpen(false)}
-            />
+            <CartDrawer isOpen={isCartDrawerOpen} onClose={() => setIsCartDrawerOpen(false)} />
         </div>
     );
 }

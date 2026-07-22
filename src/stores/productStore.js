@@ -1,4 +1,3 @@
-// src/stores/productStore.js
 import { create } from "zustand";
 import api from "../api/axios";
 
@@ -8,11 +7,21 @@ const useProductStore = create((set) => ({
     isLoading: false,
     error: null,
 
-    fetchProducts: async () => {
+    // ЗМІНЕНО: Тепер приймаємо параметри (categoryId, search тощо)
+    fetchProducts: async (params = {}) => {
         set({ isLoading: true, error: null });
         try {
-            const { data } = await api.get("/products");
-            const productsList = data.items || [];
+            // Відкидаємо порожні параметри
+            const validParams = Object.fromEntries(
+                Object.entries(params).filter(([_, v]) => v != null && v !== "")
+            );
+            const queryString = new URLSearchParams(validParams).toString();
+            const endpoint = queryString ? `/products?${queryString}` : "/products";
+
+            const { data } = await api.get(endpoint);
+
+            // Якщо бекенд повертає масив, беремо data. Якщо об'єкт з пагінацією - data.items
+            const productsList = Array.isArray(data) ? data : (data.items || []);
             set({ items: productsList, isLoading: false });
         } catch (err) {
             console.log("Помилка при завантаженні товарів:", err);
@@ -63,9 +72,7 @@ const useProductStore = create((set) => ({
     updateProduct: async (id, updatedData) => {
         set({ isLoading: true, error: null });
         try {
-            // Використовуємо PUT або PATCH (залежить від вашого бекенду)
             const { data } = await api.put(`/products/${id}`, updatedData);
-
             set((state) => ({
                 items: state.items.map((item) =>
                     item.id.toString() === id.toString() ? { ...item, ...data } : item

@@ -123,15 +123,15 @@ export default function CategorySidebar() {
                     <Link
                         to="/"
                         className={`flex items-center justify-between px-2.5 py-2.5 rounded-xl text-[13px] font-medium transition group ${!currentCategory
-                                ? "bg-gray-50 text-purple-600"
-                                : "text-gray-700 hover:bg-gray-50 hover:text-purple-600"
+                            ? "bg-gray-50 text-purple-600"
+                            : "text-gray-700 hover:bg-gray-50 hover:text-purple-600"
                             }`}
                     >
                         <div className="flex items-center gap-3.5">
                             <svg
                                 className={`w-5 h-5 transition ${!currentCategory
-                                        ? "text-purple-600"
-                                        : "text-gray-800 group-hover:text-purple-600"
+                                    ? "text-purple-600"
+                                    : "text-gray-800 group-hover:text-purple-600"
                                     }`}
                                 fill="none"
                                 stroke="currentColor"
@@ -164,15 +164,15 @@ export default function CategorySidebar() {
                             <Link
                                 to={`/?category=${encodeURIComponent(category.name)}`}
                                 className={`flex items-center justify-between px-2.5 py-2.5 rounded-xl text-[13px] font-medium transition group ${isActive
-                                        ? "bg-gray-50 text-purple-600"
-                                        : "text-gray-700 hover:bg-gray-50 hover:text-purple-600"
+                                    ? "bg-gray-50 text-purple-600"
+                                    : "text-gray-700 hover:bg-gray-50 hover:text-purple-600"
                                     }`}
                             >
                                 <div className="flex items-center gap-3.5">
                                     <svg
                                         className={`w-5 h-5 transition ${isActive
-                                                ? "text-purple-600"
-                                                : "text-gray-800 group-hover:text-purple-600"
+                                            ? "text-purple-600"
+                                            : "text-gray-800 group-hover:text-purple-600"
                                             }`}
                                         fill="none"
                                         stroke="currentColor"
