@@ -13,6 +13,9 @@ export default function Header() {
     // Стан для відкриття/закриття мобільного меню
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+    // 1. Стан для збереження тексту пошуку
+    const [searchQuery, setSearchQuery] = useState("");
+
     // Рахуємо кількість товарів у кошику
     const totalItemsCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -20,6 +23,15 @@ export default function Header() {
     const handleLogout = () => {
         logout();
         navigate("/");
+    };
+
+    // 2. Функція обробки пошуку
+    const handleSearch = (e) => {
+        e.preventDefault();
+        if (searchQuery.trim()) {
+            // Перенаправляємо на сторінку пошуку/каталогу з параметром запиту (query parameter)
+            navigate(`/search?query=${encodeURIComponent(searchQuery.trim())}`);
+        }
     };
 
     return (
@@ -46,7 +58,6 @@ export default function Header() {
                     {/* ЦЕНТРАЛЬНА ЧАСТИНА: Кнопка "Каталог" + Пошук */}
                     <div className="flex flex-1 max-w-[750px] items-center gap-3">
 
-                        {/* Кнопка Каталог (веде на нове мега-меню) */}
                         <Link
                             to="/categories-menu"
                             className="bg-white border border-[#9333ea] text-gray-800 text-[13px] font-medium px-3.5 py-1.5 rounded-xl flex items-center gap-2 hover:bg-purple-50/50 transition h-9 shrink-0 shadow-sm"
@@ -57,23 +68,25 @@ export default function Header() {
                             Каталог
                         </Link>
 
-                        {/* Пошук */}
-                        <div className="relative flex-1 flex items-center bg-white border border-gray-300 rounded-full pl-3.5 pr-1 py-0.5 h-9 focus-within:border-[#42b44d] transition">
+                        {/* 3. Огортаємо пошук у форму, щоб працював Enter та клік на кнопку */}
+                        <form onSubmit={handleSearch} className="relative flex-1 flex items-center bg-white border border-gray-300 rounded-full pl-3.5 pr-1 py-0.5 h-9 focus-within:border-[#42b44d] transition">
                             <svg className="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
                             <input
                                 type="text"
                                 placeholder="Пошук товарів..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)} // Зберігаємо текст в стейт
                                 className="w-full bg-transparent text-xs text-gray-700 px-2 outline-none placeholder-gray-400"
                             />
-                            <button className="bg-[#42b44d] text-white text-[12px] font-medium px-5 h-7 rounded-full hover:bg-[#39a343] transition shrink-0">
+                            <button type="submit" className="bg-[#42b44d] text-white text-[12px] font-medium px-5 h-7 rounded-full hover:bg-[#39a343] transition shrink-0">
                                 Знайти
                             </button>
-                        </div>
+                        </form>
                     </div>
 
-                    {/* ПРАВА ЧАСТИНА */}
+                    {/* ПРАВА ЧАСТИНА (без змін) */}
                     <div className="flex items-center gap-3 text-gray-600 shrink-0">
                         <Link to="/wishlist" className="hover:text-[#42b44d] transition p-1" title="Список бажань">
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -100,7 +113,9 @@ export default function Header() {
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 0a2 2 0 100 4 2 2 0 000-4z" />
                             </svg>
-                            <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 bg-[#22c55e] rounded-full border-2 border-[#f6f2fe]"></span>
+                            {totalItemsCount > 0 && (
+                                <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 bg-[#22c55e] rounded-full border-2 border-[#f6f2fe]"></span>
+                            )}
                         </Link>
 
                         <button className="hover:text-[#42b44d] transition p-1" title="Сповіщення">
