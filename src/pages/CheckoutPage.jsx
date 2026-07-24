@@ -3,10 +3,12 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import useCartStore from "../stores/cartStore";
 import useAuthStore from "../stores/authStore";
+import useOrderStore from "../stores/orderStore";
 
 export default function CheckoutPage() {
     const { cartItems, clearCart } = useCartStore();
     const { customer } = useAuthStore();
+    const { createOrder, isLoading: isCreatingOrder, error: orderError } = useOrderStore();
     const navigate = useNavigate();
 
     // Стани для форми
@@ -29,9 +31,21 @@ export default function CheckoutPage() {
     const formatPrice = (price) => price.toLocaleString("uk-UA");
 
     // Обробка натискання "Оформити замовлення"
-    const handleCheckoutSubmit = () => {
-        const randomOrderNum = `FP-2024-${Math.floor(1000 + Math.random() * 9000)}`;
-        setOrderNumber(randomOrderNum);
+    const handleCheckoutSubmit = async () => {
+        if (!customer || cartItems.length === 0 || isCreatingOrder) return;
+
+        const order = await createOrder(
+            `Полтава, ${deliveryMethod}`,
+            cartItems.map((item) => ({
+                productId: item.product.id,
+                quantity: item.quantity,
+            })),
+            `Доставка: ${deliveryMethod}; оплата: ${paymentMethod}`
+        );
+
+        if (!order) return;
+
+        setOrderNumber(String(order.id));
         setIsSuccessModalOpen(true);
         clearCart();
     };
@@ -292,10 +306,12 @@ export default function CheckoutPage() {
                     {/* Кнопка мобільна */}
                     <button
                         onClick={handleCheckoutSubmit}
+                        disabled={isCreatingOrder || !customer || cartItems.length === 0}
                         className="w-full lg:hidden bg-[#42b44d] text-white py-3.5 rounded-xl font-bold text-[15px] hover:bg-[#39a343] transition shadow-sm"
                     >
-                        Оформити замовлення
+                        {isCreatingOrder ? "Оформлення..." : "Оформити замовлення"}
                     </button>
+                    {orderError && <p className="text-center text-[12px] text-red-600">{orderError}</p>}
                 </div>
 
                 {/* ======= ПРАВА КОЛОНКА (Підсумок) ======= */}
@@ -353,10 +369,13 @@ export default function CheckoutPage() {
                         {/* Submit */}
                         <button
                             onClick={handleCheckoutSubmit}
+                            disabled={isCreatingOrder || !customer || cartItems.length === 0}
                             className="hidden lg:block w-full mt-4 bg-[#42b44d] text-white py-3.5 rounded-xl font-bold text-[14px] hover:bg-[#39a343] transition shadow-sm"
                         >
-                            Оформити замовлення
+                            {isCreatingOrder ? "Оформлення..." : "Оформити замовлення"}
                         </button>
+
+                        {orderError && <p className="mt-3 text-center text-[12px] text-red-600">{orderError}</p>}
 
                         <p className="mt-3 text-[11px] text-gray-400 leading-relaxed text-center">
                             Натискаючи кнопку, ви погоджуєтесь з <Link to="/terms" className="text-[#42b44d] hover:underline">умовами надання послуг</Link> та <Link to="/privacy" className="text-[#42b44d] hover:underline">умовами обробки персональних даних</Link>

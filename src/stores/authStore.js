@@ -1,8 +1,17 @@
 import { create } from "zustand";
 import api from "../api/axios";
 
+const persistedCustomer = (() => {
+    try {
+        const raw = localStorage.getItem("customer");
+        return raw ? JSON.parse(raw) : null;
+    } catch (err) {
+        return null;
+    }
+})();
+
 const useAuthStore = create((set) => ({
-    customer: null,
+    customer: persistedCustomer,
     token: localStorage.getItem("token") ?? null,
     isLoading: false,
     error: null,
@@ -12,7 +21,11 @@ const useAuthStore = create((set) => ({
         try {
             const { data } = await api.post("/auth/register", { firstName, lastName, email, password, phoneNumber });
             localStorage.setItem("token", data.token);
-            set({ token: data.token, customer: data.customer, isLoading: false });
+            const customer = data.customer ?? data.user ?? null;
+            if (customer) {
+                localStorage.setItem("customer", JSON.stringify(customer));
+            }
+            set({ token: data.token, customer, isLoading: false });
             return true;
         } catch (err) {
             const errorMessage = err.response?.data?.message || "Помилка реєстрації";
@@ -26,7 +39,20 @@ const useAuthStore = create((set) => ({
         try {
             const { data } = await api.post("/auth/login", { email, password });
             localStorage.setItem("token", data.token);
-            set({ token: data.token, customer: data.customer, isLoading: false });
+            const customer = data.customer ?? data.user ?? null;
+            if (customer) {
+                localStorage.setItem("customer", JSON.stringify(customer));
+            }
+            set({ token: data.token, customer, isLoading: false });
+            if (!customer) {
+                try {
+                    const { data: profile } = await api.get("/customers/me");
+                    localStorage.setItem("customer", JSON.stringify(profile));
+                    set({ customer: profile });
+                } catch (profileError) {
+                    // ignore, token is still set; fetchMe will handle this later
+                }
+            }
             return true;
         } catch (err) {
             set({ error: "Невірний email або пароль", isLoading: false });
@@ -41,10 +67,12 @@ const useAuthStore = create((set) => ({
         set({ isLoading: true, error: null });
         try {
             const { data } = await api.get("/customers/me");
+            localStorage.setItem("customer", JSON.stringify(data));
             set({ customer: data, isLoading: false });
         } catch (err) {
             // Якщо сталася помилка (наприклад, токен старий) — видаляємо його і чистимо стан
             localStorage.removeItem("token");
+            localStorage.removeItem("customer");
             set({ customer: null, token: null, error: null, isLoading: false });
         }
     },
@@ -64,6 +92,7 @@ const useAuthStore = create((set) => ({
 
     logout: () => {
         localStorage.removeItem("token");
+        localStorage.removeItem("customer");
         set({ customer: null, token: null, error: null });
     },
 }));

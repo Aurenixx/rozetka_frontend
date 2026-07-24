@@ -47,6 +47,9 @@ import AdminLayout from "./layouts/AdminLayout";
 import AdminProductsPage from "./pages/admin/AdminProductsPage";
 import CreateProductPage from "./pages/admin/CreateProductPage";
 import EditProductPage from "./pages/admin/EditProductPage.jsx";
+import AdminCategoriesPage from "./pages/admin/AdminCategoriesPage";
+import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
+import AdminUsersPage from "./pages/admin/AdminUsersPage";
 
 // Створюємо обгортку для публічної частини магазину
 const StoreLayout = () => (
@@ -63,7 +66,8 @@ export default function App() {
   const { token, customer, fetchMe } = useAuthStore();
 
   useEffect(() => {
-    if (token && !customer) {
+    const hasCustomer = customer && Object.keys(customer).length > 0;
+    if (token && !hasCustomer) {
       fetchMe();
     }
   }, [token, customer, fetchMe]);
@@ -115,6 +119,9 @@ export default function App() {
         <Route index element={<AdminProductsPage />} />
         <Route path="create" element={<CreateProductPage />} />
         <Route path="edit/:id" element={<EditProductPage />} />
+        <Route path="categories" element={<AdminCategoriesPage />} />
+        <Route path="orders" element={<AdminOrdersPage />} />
+        <Route path="users" element={<AdminUsersPage />} />
       </Route>
     </Routes>
   );

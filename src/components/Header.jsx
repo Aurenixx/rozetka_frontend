@@ -5,6 +5,45 @@ import useAuthStore from "../stores/authStore";
 import useCartStore from "../stores/cartStore";
 import MobileMenu from "./MobileMenu";
 
+const getRoleValues = (value) => {
+    if (!value) return [];
+    if (typeof value === "string") return [value.toLowerCase()];
+    if (typeof value === "number") return [String(value)];
+    if (typeof value === "boolean") return [String(value)];
+    if (Array.isArray(value)) return value.flatMap((item) => getRoleValues(item));
+    if (typeof value === "object") {
+        return Object.values(value).flatMap((item) => getRoleValues(item));
+    }
+    return [];
+};
+
+const isAdminCustomer = (customer) => {
+    if (!customer) return false;
+    const roleCandidates = [
+        customer?.role,
+        customer?.roles,
+        customer?.userRole,
+        customer?.roleName,
+        customer?.type,
+        customer?.role?.name,
+        customer?.role?.title,
+        customer?.user?.role,
+        customer?.user?.roles,
+        customer?.user?.role?.name,
+        customer?.user?.role?.title,
+        customer?.data?.role,
+        customer?.data?.roles,
+        customer?.data?.role?.name,
+        customer?.data?.role?.title,
+    ];
+    const normalizedRoleValues = Array.from(new Set(roleCandidates.flatMap(getRoleValues)));
+    return Boolean(
+        customer.isAdmin === true ||
+        customer.admin === true ||
+        normalizedRoleValues.some((value) => value.includes("admin") || value === "1" || value === "true")
+    );
+};
+
 export default function Header() {
     const { customer, logout } = useAuthStore();
     const { cartItems } = useCartStore();
@@ -28,10 +67,17 @@ export default function Header() {
     // 2. Функція обробки пошуку
     const handleSearch = (e) => {
         e.preventDefault();
-        if (searchQuery.trim()) {
-            // Перенаправляємо на сторінку пошуку/каталогу з параметром запиту (query parameter)
-            navigate(`/search?query=${encodeURIComponent(searchQuery.trim())}`);
+        const query = searchQuery.trim().toLowerCase();
+        if (!query) return;
+
+        // Якщо користувач вводить admin, адмін, админ або /admin /адмін /админ
+        const adminQuery = ["admin", "адмін", "админ", "/admin", "/адмін", "/админ"];
+        if (adminQuery.includes(query)) {
+            navigate("/admin");
+            return;
         }
+
+        navigate(`/search?query=${encodeURIComponent(searchQuery.trim())}`);
     };
 
     return (
@@ -95,12 +141,24 @@ export default function Header() {
                         </Link>
 
                         {customer ? (
-                            <Link to="/profile" className="flex items-center gap-1.5 text-[#42b44d] transition p-1 hover:text-[#39a343]" title="Мій профіль">
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                </svg>
-                                <span className="text-xs font-bold hidden sm:block">{customer.firstName}</span>
-                            </Link>
+                            <>
+                                {isAdminCustomer(customer) && (
+                                    <button
+                                        onClick={() => navigate("/admin")}
+                                        className="inline-flex items-center gap-2 bg-[#2563eb] text-white text-[12px] font-semibold px-3 py-2 rounded-full hover:bg-[#1e40af] transition"
+                                        title="Адмінка"
+                                    >
+                                        Адмінка
+                                    </button>
+                                )}
+
+                                <Link to="/profile" className="flex items-center gap-1.5 text-[#42b44d] transition p-1 hover:text-[#39a343]" title="Мій профіль">
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                    </svg>
+                                    <span className="text-xs font-bold hidden sm:block">{customer.firstName}</span>
+                                </Link>
+                            </>
                         ) : (
                             <button onClick={() => navigate("/login")} className="hover:text-[#42b44d] transition p-1" title="Увійти">
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

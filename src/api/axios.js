@@ -12,6 +12,12 @@ api.interceptors.request.use((config) => {
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
     }
+
+    if (config.data instanceof FormData) {
+        // Удаляем JSON content-type, чтобы axios сам виставив multipart boundary
+        delete config.headers["Content-Type"];
+    }
+
     return config;
 });
 

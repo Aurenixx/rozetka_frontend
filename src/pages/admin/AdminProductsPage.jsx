@@ -51,7 +51,7 @@ export default function AdminProductsPage() {
     return (
         <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "25px" }}>
-                <h1 style={{ margin: 0, fontSize: "28px" }}>Управління товарами</h1>
+                <h1 style={{ margin: 0, fontSize: "30px", color: "#f8fafc", textShadow: "0 2px 8px rgba(0,0,0,0.35)" }}>Управління товарами</h1>
                 <button
                     onClick={handleAddProduct}
                     style={{
@@ -89,7 +89,7 @@ export default function AdminProductsPage() {
                                             style={{ width: "50px", height: "50px", objectFit: "cover", borderRadius: "6px" }}
                                         />
                                     </td>
-                                    <td style={{ padding: "15px", fontWeight: "bold" }}>{product.name}</td>
+                                    <td style={{ padding: "15px", color: "#f8fafc", fontWeight: "bold" }}>{product.name}</td>
                                     <td style={{ padding: "15px", color: "#a8b2d1" }}>{product.categoryName}</td>
                                     <td style={{ padding: "15px", color: "#ff4d4f", fontWeight: "bold" }}>{product.price} ₴</td>
                                     <td style={{ padding: "15px" }}>

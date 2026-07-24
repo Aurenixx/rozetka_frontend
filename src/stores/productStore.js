@@ -63,8 +63,9 @@ const useProductStore = create((set) => ({
             console.log("✅ Товар успішно створено");
             return true;
         } catch (err) {
-            console.error("❌ Помилка при створенні товару:", err);
-            set({ error: "Не вдалося створити товар", isLoading: false });
+            const message = err.response?.data?.message || err.response?.data?.error || err.message || "Не вдалося створити товар";
+            console.error("❌ Помилка при створенні товару:", err.response?.data || err);
+            set({ error: message, isLoading: false });
             return false;
         }
     },
